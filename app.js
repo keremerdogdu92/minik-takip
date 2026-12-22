@@ -10,7 +10,7 @@
     nightStart: '00:00',
     dayStart: '09:00',
     shortcutEnabled: false,
-    shortcutName: 'BeslenmeAlarmi',
+    shortcutName: 'Beslenmealarmi',
     babyName: '',
     familyCode: '',
     onboardingSkipped: false,
@@ -413,12 +413,8 @@
 
     saveDataToStorage();
     renderAll();
-    showToast('Aktif alarm iptal edildi', false);
+    showToast('Aktif alarm iptal edildi (iPhone Saat\'ten kapatabilirsiniz)', false);
     pushSyncIfEnabled([]);
-
-    if (settings.shortcutEnabled) {
-      triggerShortcut('CANCEL');
-    }
   }
 
   function getLatestFeedEvent() {
@@ -452,7 +448,7 @@
 
   // --- iOS Shortcut Deep Link ---
   function triggerShortcut(inputText) {
-    const name = (settings.shortcutName || 'BeslenmeAlarmi').trim();
+    const name = (settings.shortcutName || 'Beslenmealarmi').trim();
     const url = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(inputText)}`;
     window.location.href = url;
   }
@@ -790,7 +786,7 @@
 
   function openSettingsModal() {
     el.shortcutEnabledToggle.checked = Boolean(settings.shortcutEnabled);
-    el.shortcutNameInput.value = settings.shortcutName || 'BeslenmeAlarmi';
+    el.shortcutNameInput.value = settings.shortcutName || 'Beslenmealarmi';
     el.nightStartInput.value = settings.nightStart || '00:00';
     el.dayStartInput.value = settings.dayStart || '09:00';
     el.familyCodeInput.value = settings.familyCode || '';
@@ -805,7 +801,7 @@
     settings = {
       ...settings,
       shortcutEnabled: el.shortcutEnabledToggle.checked,
-      shortcutName: el.shortcutNameInput.value.trim() || 'BeslenmeAlarmi',
+      shortcutName: el.shortcutNameInput.value.trim() || 'Beslenmealarmi',
       nightStart: el.nightStartInput.value || '00:00',
       dayStart: el.dayStartInput.value || '09:00',
       familyCode: newCode,
@@ -1061,7 +1057,7 @@
     pullSyncIfEnabled(false);
   });
   el.testShortcutBtn.addEventListener('click', () => {
-    settings.shortcutName = el.shortcutNameInput.value.trim() || 'BeslenmeAlarmi';
+    settings.shortcutName = el.shortcutNameInput.value.trim() || 'Beslenmealarmi';
     saveSettingsToStorage();
     const testDate = new Date(Date.now() + 2 * 60000);
     triggerShortcut(formatHHMM(testDate));

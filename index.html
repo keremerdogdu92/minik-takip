@@ -237,19 +237,21 @@
         </label>
 
         <label class="field-label" for="shortcutNameInput">Kestirme Adı</label>
-        <input id="shortcutNameInput" class="input-control" type="text" placeholder="BeslenmeAlarmi" />
+        <input id="shortcutNameInput" class="input-control" type="text" placeholder="Beslenmealarmi" />
 
-        <button id="testShortcutBtn" class="btn-secondary full-width" type="button">Kestirmeyi Test Et (+2 dk alarm)</button>
+        <div class="modal-actions" style="margin-top:10px">
+          <a id="installShortcutBtn" class="btn-secondary" style="text-decoration:none" href="https://www.icloud.com/shortcuts/a54d1e0104b84a829196f528ff389557" target="_blank" rel="noopener">Tek Tıkla Kestirme Ekle</a>
+          <button id="testShortcutBtn" class="btn-secondary" type="button">Test Et (+2 dk)</button>
+        </div>
 
         <details class="guide-details">
-          <summary>Kestirme Nasıl Kurulur? (2 dk · 4 adım)</summary>
+          <summary>Kestirme Kurulum İpucu (1 dk)</summary>
           <ol class="guide-list">
-            <li>iPhone'da <strong>Kestirmeler</strong> uygulamasını açın, sağ üstteki <strong>+</strong> tuşuna basın.</li>
-            <li>Adını <strong>BeslenmeAlarmi</strong> yapın.</li>
-            <li><strong>"Alarm Bul"</strong> ekleyin → Filtre: <em>Etiket içerir:</em> <code>Beslenme</code> → Altına <strong>"Alarmları Sil"</strong> ekleyin. <em>(İpucu: iPhone Ayarlar &gt; Kestirmeler &gt; İleri Düzey &gt; "Onaylamadan Silmeye İzin Ver" açarsanız soru sormadan siler.)</em></li>
-            <li><strong>"Eğer"</strong> ekleyin: <em>Kestirme Girişi</em> <code>CANCEL</code> değilse → <strong>"Alarm Oluştur"</strong> ekleyin → Saat: <em>Kestirme Girişi</em>, Etiket: <code>Beslenme</code>.</li>
+            <li>Yukarıdaki <strong>"Tek Tıkla Kestirme Ekle"</strong> butonuna basıp Kestirmeler'e ekleyin (adı: <code>Beslenmealarmi</code>).</li>
+            <li>iPhone <strong>Ayarlar &gt; Kestirmeler &gt; İleri Düzey &gt; "Onaylamadan Silmeye İzin Ver"</strong> ayarını açarsanız eski alarmı soru sormadan siler.</li>
+            <li>Yukarıdaki <strong>"Otomatik Alarm Güncelle"</strong> anahtarını açıp <strong>"Test Et (+2 dk)"</strong> ile deneyin.</li>
           </ol>
-          <p class="guide-foot">Bu kurulum sadece bir kez yapılır. Sonra hep Minik Takip'teki "Emzirdik" tuşunu kullanırsınız.</p>
+          <p class="guide-foot">Bu kurulum sadece bir kez yapılır. Sonra hep "Emzirdik" tuşunu kullanırsınız.</p>
         </details>
       </div>
 
