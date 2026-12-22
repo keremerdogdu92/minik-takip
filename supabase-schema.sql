@@ -45,3 +45,6 @@ create policy "Allow anon read write state"
   to anon, authenticated
   using (true)
   with check (true);
+
+grant select, insert, update, delete on table public.baby_events to anon, authenticated;
+grant select, insert, update, delete on table public.baby_state to anon, authenticated;

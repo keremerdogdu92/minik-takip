@@ -451,12 +451,15 @@
   }
 
   function supabaseHeaders(extra = {}) {
-    return {
+    const h = {
       'apikey': settings.supabaseKey,
-      'Authorization': `Bearer ${settings.supabaseKey}`,
       'Content-Type': 'application/json',
       ...extra
     };
+    if (settings.supabaseKey && settings.supabaseKey.startsWith('eyJ')) {
+      h['Authorization'] = `Bearer ${settings.supabaseKey}`;
+    }
+    return h;
   }
 
   function baseUrl() {
