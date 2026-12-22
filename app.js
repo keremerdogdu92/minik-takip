@@ -11,7 +11,9 @@
     dayStart: '09:00',
     shortcutEnabled: false,
     shortcutName: 'BeslenmeAlarmi',
-    familyCode: 'Parla2026',
+    babyName: '',
+    familyCode: '',
+    onboardingSkipped: false,
     supabaseUrl: 'https://xnlsrtypuizedcrtnqvi.supabase.co',
     supabaseKey: 'sb_publishable_tBndg5OdcsXLEIfz821Fsg_wvFyQW8b'
   };
@@ -37,6 +39,7 @@
 
   // --- DOM ---
   const el = {
+    brandTitle: document.getElementById('brandTitle'),
     heroCard: document.getElementById('heroCard'),
     modeBadge: document.getElementById('modeBadge'),
     override2hBtn: document.getElementById('override2hBtn'),
@@ -97,7 +100,24 @@
     saveSettingsBtn: document.getElementById('saveSettingsBtn'),
     syncNowBtn: document.getElementById('syncNowBtn'),
     exportDataBtn: document.getElementById('exportDataBtn'),
-    clearDataBtn: document.getElementById('clearDataBtn')
+    clearDataBtn: document.getElementById('clearDataBtn'),
+    switchFamilyBtn: document.getElementById('switchFamilyBtn'),
+
+    onboardingModal: document.getElementById('onboardingModal'),
+    tabCreateBtn: document.getElementById('tabCreateBtn'),
+    tabJoinBtn: document.getElementById('tabJoinBtn'),
+    createFamilyForm: document.getElementById('createFamilyForm'),
+    joinFamilyForm: document.getElementById('joinFamilyForm'),
+    createBabyName: document.getElementById('createBabyName'),
+    createFamilyCode: document.getElementById('createFamilyCode'),
+    createFamilyPin: document.getElementById('createFamilyPin'),
+    createError: document.getElementById('createError'),
+    createFamilySubmitBtn: document.getElementById('createFamilySubmitBtn'),
+    joinFamilyCode: document.getElementById('joinFamilyCode'),
+    joinFamilyPin: document.getElementById('joinFamilyPin'),
+    joinError: document.getElementById('joinError'),
+    joinFamilySubmitBtn: document.getElementById('joinFamilySubmitBtn'),
+    skipOnboardingBtn: document.getElementById('skipOnboardingBtn')
   };
 
   // --- Persistence ---
@@ -732,6 +752,7 @@
   }
 
   function renderAll() {
+    el.brandTitle.textContent = settings.babyName ? settings.babyName : 'Minik Takip';
     renderHero();
     renderSummaryAndTimeline();
   }
@@ -779,15 +800,22 @@
   }
 
   function saveSettingsFromModal() {
+    const newCode = el.familyCodeInput.value.trim();
+    const codeChanged = newCode !== (settings.familyCode || '');
     settings = {
+      ...settings,
       shortcutEnabled: el.shortcutEnabledToggle.checked,
       shortcutName: el.shortcutNameInput.value.trim() || 'BeslenmeAlarmi',
       nightStart: el.nightStartInput.value || '00:00',
       dayStart: el.dayStartInput.value || '09:00',
-      familyCode: el.familyCodeInput.value.trim(),
-      supabaseUrl: el.supabaseUrlInput.value.trim(),
-      supabaseKey: el.supabaseKeyInput.value.trim()
+      familyCode: newCode,
+      onboardingSkipped: newCode ? false : settings.onboardingSkipped,
+      supabaseUrl: el.supabaseUrlInput.value.trim() || DEFAULT_SETTINGS.supabaseUrl,
+      supabaseKey: el.supabaseKeyInput.value.trim() || DEFAULT_SETTINGS.supabaseKey
     };
+    if (codeChanged) {
+      data = structuredClone(DEFAULT_DATA);
+    }
     saveSettingsToStorage();
     recalculateStateFromEvents();
     saveDataToStorage();
@@ -795,6 +823,147 @@
     el.settingsModal.classList.add('hidden');
     showToast('Ayarlar kaydedildi', false);
     startSyncLoop();
+  }
+
+  // --- Family Onboarding (Create / Join with PIN) ---
+  function normalizeCode(code) {
+    return (code || '').trim().replace(/\s+/g, '-');
+  }
+
+  async function hashPin(code, pin) {
+    const normalized = `${code.toLowerCase()}:${pin}`;
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Fallback simple hash for older contexts
+    let h = 5381;
+    for (let i = 0; i < normalized.length; i++) h = ((h << 5) + h) ^ normalized.charCodeAt(i);
+    return `legacy-${(h >>> 0).toString(16)}`;
+  }
+
+  function showOnboardingTab(tab) {
+    const isCreate = tab === 'create';
+    el.tabCreateBtn.classList.toggle('active', isCreate);
+    el.tabJoinBtn.classList.toggle('active', !isCreate);
+    el.tabCreateBtn.setAttribute('aria-selected', String(isCreate));
+    el.tabJoinBtn.setAttribute('aria-selected', String(!isCreate));
+    el.createFamilyForm.classList.toggle('hidden', !isCreate);
+    el.joinFamilyForm.classList.toggle('hidden', isCreate);
+    el.createError.classList.add('hidden');
+    el.joinError.classList.add('hidden');
+  }
+
+  function openOnboardingModal() {
+    showOnboardingTab('create');
+    el.onboardingModal.classList.remove('hidden');
+  }
+
+  function setFormError(targetEl, msg) {
+    targetEl.textContent = msg;
+    targetEl.classList.remove('hidden');
+  }
+
+  async function handleCreateFamily(e) {
+    e.preventDefault();
+    el.createError.classList.add('hidden');
+
+    const babyName = el.createBabyName.value.trim();
+    const familyCode = normalizeCode(el.createFamilyCode.value);
+    const pin = el.createFamilyPin.value.trim();
+
+    if (!babyName || !familyCode) {
+      return setFormError(el.createError, 'Lütfen bebeğin adını ve aile kodunu girin.');
+    }
+    if (!/^\d{4}$/.test(pin)) {
+      return setFormError(el.createError, 'PIN tam 4 rakamdan oluşmalıdır.');
+    }
+
+    el.createFamilySubmitBtn.disabled = true;
+    el.createFamilySubmitBtn.textContent = 'Oluşturuluyor…';
+
+    try {
+      const pinHash = await hashPin(familyCode, pin);
+      const url = `${(settings.supabaseUrl || DEFAULT_SETTINGS.supabaseUrl).replace(/\/+$/, '')}/rest/v1/baby_families`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: supabaseHeaders({ 'Prefer': 'return=minimal' }),
+        body: JSON.stringify({ family_code: familyCode, baby_name: babyName, pin_hash: pinHash })
+      });
+
+      if (res.status === 409) {
+        return setFormError(el.createError, 'Bu aile kodu zaten alınmış. Başka bir kod deneyin veya "Aileye Katıl"ı kullanın.');
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      settings.babyName = babyName;
+      settings.familyCode = familyCode;
+      settings.onboardingSkipped = false;
+      saveSettingsToStorage();
+      data = structuredClone(DEFAULT_DATA);
+      saveDataToStorage();
+      el.onboardingModal.classList.add('hidden');
+      renderAll();
+      startSyncLoop();
+      showToast(`Hoş geldin ${babyName}! Kod: ${familyCode}`, false);
+    } catch (err) {
+      console.warn('Create family error:', err);
+      setFormError(el.createError, 'Bağlantı hatası. İnternetinizi kontrol edip tekrar deneyin.');
+    } finally {
+      el.createFamilySubmitBtn.disabled = false;
+      el.createFamilySubmitBtn.textContent = 'Aile Alanını Oluştur';
+    }
+  }
+
+  async function handleJoinFamily(e) {
+    e.preventDefault();
+    el.joinError.classList.add('hidden');
+
+    const familyCode = normalizeCode(el.joinFamilyCode.value);
+    const pin = el.joinFamilyPin.value.trim();
+
+    if (!familyCode || !/^\d{4}$/.test(pin)) {
+      return setFormError(el.joinError, 'Aile kodunu ve 4 haneli PIN\'i girin.');
+    }
+
+    el.joinFamilySubmitBtn.disabled = true;
+    el.joinFamilySubmitBtn.textContent = 'Kontrol ediliyor…';
+
+    try {
+      const url = `${(settings.supabaseUrl || DEFAULT_SETTINGS.supabaseUrl).replace(/\/+$/, '')}/rest/v1/baby_families?family_code=eq.${encodeURIComponent(familyCode)}&limit=1`;
+      const res = await fetch(url, { headers: supabaseHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+
+      if (!rows || rows.length === 0) {
+        return setFormError(el.joinError, 'Bu aile kodu bulunamadı. Önce "Yeni Aile Oluştur" ile oluşturun.');
+      }
+
+      const family = rows[0];
+      const pinHash = await hashPin(familyCode, pin);
+      if (family.pin_hash !== pinHash) {
+        return setFormError(el.joinError, 'PIN hatalı. Lütfen tekrar deneyin.');
+      }
+
+      settings.babyName = family.baby_name || '';
+      settings.familyCode = family.family_code;
+      settings.onboardingSkipped = false;
+      saveSettingsToStorage();
+      data = structuredClone(DEFAULT_DATA);
+      saveDataToStorage();
+      el.onboardingModal.classList.add('hidden');
+      renderAll();
+      startSyncLoop();
+      showToast(`${family.baby_name || family.family_code} verileri eşitleniyor!`, false);
+    } catch (err) {
+      console.warn('Join family error:', err);
+      setFormError(el.joinError, 'Bağlantı hatası. İnternetinizi kontrol edip tekrar deneyin.');
+    } finally {
+      el.joinFamilySubmitBtn.disabled = false;
+      el.joinFamilySubmitBtn.textContent = 'Giriş Yap ve Eşitle';
+    }
   }
 
   function shiftSelectedDay(deltaDays) {
@@ -918,6 +1087,22 @@
     showToast('Yerel veriler temizlendi', false);
   });
 
+  el.switchFamilyBtn.addEventListener('click', () => {
+    el.settingsModal.classList.add('hidden');
+    openOnboardingModal();
+  });
+
+  el.tabCreateBtn.addEventListener('click', () => showOnboardingTab('create'));
+  el.tabJoinBtn.addEventListener('click', () => showOnboardingTab('join'));
+  el.createFamilyForm.addEventListener('submit', handleCreateFamily);
+  el.joinFamilyForm.addEventListener('submit', handleJoinFamily);
+  el.skipOnboardingBtn.addEventListener('click', () => {
+    settings.onboardingSkipped = true;
+    saveSettingsToStorage();
+    el.onboardingModal.classList.add('hidden');
+    showToast('Yerel modda açıldı. İstediğiniz zaman Ayarlar\'dan aile oluşturabilirsiniz.', false);
+  });
+
   // Close modals on backdrop tap
   [el.timeModal, el.snoozeModal, el.settingsModal].forEach((modal) => {
     modal.addEventListener('click', (e) => {
@@ -934,6 +1119,9 @@
 
   // Initial render + 15s countdown tick
   renderAll();
+  if (!settings.familyCode && !settings.onboardingSkipped) {
+    openOnboardingModal();
+  }
   setInterval(renderHero, 15000);
   startSyncLoop();
   document.addEventListener('visibilitychange', () => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'minik-takip-v3';
+const CACHE_NAME = 'minik-takip-v4';
 const ASSETS = [
   './',
   './index.html',

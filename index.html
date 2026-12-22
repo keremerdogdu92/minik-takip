@@ -20,7 +20,7 @@
       <div class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
         <div>
-          <h1 class="brand-title">Minik Takip</h1>
+          <h1 class="brand-title" id="brandTitle">Minik Takip</h1>
           <button id="syncStatusBtn" class="sync-pill" type="button" aria-label="Senkronizasyon durumu">
             <span class="sync-indicator" id="syncIndicator"></span>
             <span id="syncText">Yerel mod</span>
@@ -275,7 +275,7 @@
         <p class="settings-note">Aynı Aile Kodu'nu giren telefonlar aynı veriyi görür. Arkadaşlarınız kendi farklı kodlarını yazarak bağımsız kullanabilir.</p>
 
         <label class="field-label" for="familyCodeInput">Aile Kodu</label>
-        <input id="familyCodeInput" class="input-control" type="text" placeholder="Parla2026" autocomplete="off" />
+        <input id="familyCodeInput" class="input-control" type="text" placeholder="ör. defne-2026" autocomplete="off" />
 
         <label class="field-label" for="supabaseUrlInput">Supabase Project URL</label>
         <input id="supabaseUrlInput" class="input-control" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
@@ -291,12 +291,56 @@
 
       <!-- Backup / Reset -->
       <div class="settings-group">
-        <h4 class="settings-group-title">💾 Veri</h4>
+        <h4 class="settings-group-title">💾 Veri & Aile</h4>
         <div class="modal-actions">
           <button id="exportDataBtn" class="btn-secondary" type="button">JSON İndir</button>
           <button id="clearDataBtn" class="btn-danger-outline" type="button">Yerel Veriyi Temizle</button>
         </div>
+        <button id="switchFamilyBtn" class="btn-secondary full-width" style="margin-top:10px" type="button">Aile Değiştir / Karşılama Ekranı</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Onboarding / Family Space Modal -->
+  <div id="onboardingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div class="modal-sheet onboarding-sheet">
+      <div class="onboarding-brand">
+        <span class="onboarding-moon" aria-hidden="true">🌙</span>
+        <h2 id="onboardingTitle" class="onboarding-title">Minik Takip</h2>
+        <p class="onboarding-sub">Eşinizle ortak beslenme &amp; bez takibi. Her ailenin verisi kendi kodu ve PIN'iyle ayrı tutulur.</p>
+      </div>
+
+      <div class="tab-switch" role="tablist">
+        <button type="button" class="tab-btn active" id="tabCreateBtn" role="tab" aria-selected="true">Yeni Aile Oluştur</button>
+        <button type="button" class="tab-btn" id="tabJoinBtn" role="tab" aria-selected="false">Aileye Katıl</button>
+      </div>
+
+      <form id="createFamilyForm" class="onboarding-form" autocomplete="off">
+        <label class="field-label" for="createBabyName">Bebeğin Adı</label>
+        <input id="createBabyName" class="input-control" type="text" placeholder="ör. Defne, Ali, Minik..." maxlength="30" required />
+
+        <label class="field-label" for="createFamilyCode">Aile Kodu <small>(eşinizle paylaşacağınız kısa kod)</small></label>
+        <input id="createFamilyCode" class="input-control" type="text" placeholder="ör. defne-2026" maxlength="32" required />
+
+        <label class="field-label" for="createFamilyPin">4 Haneli PIN</label>
+        <input id="createFamilyPin" class="input-control" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="ör. 1234" required />
+
+        <p id="createError" class="form-error hidden"></p>
+        <button id="createFamilySubmitBtn" class="btn-primary" type="submit" style="margin-top:14px">Aile Alanını Oluştur</button>
+      </form>
+
+      <form id="joinFamilyForm" class="onboarding-form hidden" autocomplete="off">
+        <label class="field-label" for="joinFamilyCode">Aile Kodu</label>
+        <input id="joinFamilyCode" class="input-control" type="text" placeholder="eşinizin verdiği kod" maxlength="32" required />
+
+        <label class="field-label" for="joinFamilyPin">4 Haneli PIN</label>
+        <input id="joinFamilyPin" class="input-control" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 haneli şifre" required />
+
+        <p id="joinError" class="form-error hidden"></p>
+        <button id="joinFamilySubmitBtn" class="btn-primary" type="submit" style="margin-top:14px">Giriş Yap ve Eşitle</button>
+      </form>
+
+      <button id="skipOnboardingBtn" class="skip-link-btn" type="button">Şimdilik hesapsız (sadece bu telefonda) kullan</button>
     </div>
   </div>
 
