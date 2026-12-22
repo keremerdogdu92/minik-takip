@@ -11,9 +11,9 @@
     dayStart: '09:00',
     shortcutEnabled: false,
     shortcutName: 'BeslenmeAlarmi',
-    familyCode: '',
-    supabaseUrl: '',
-    supabaseKey: ''
+    familyCode: 'Parla2026',
+    supabaseUrl: 'https://xnlsrtypuizedcrtnqvi.supabase.co',
+    supabaseKey: 'sb_publishable_tBndg5OdcsXLEIfz821Fsg_wvFyQW8b'
   };
 
   const DEFAULT_DATA = {
