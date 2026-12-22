@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0B0E14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Minik Takip" />
+  <title>Minik Takip — Beslenme ve Bez</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Minik Takip</h1>
+          <button id="syncStatusBtn" class="sync-pill" type="button" aria-label="Senkronizasyon durumu">
+            <span class="sync-indicator" id="syncIndicator"></span>
+            <span id="syncText">Yerel mod</span>
+          </button>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="alarmQuickBtn" class="icon-btn" type="button" aria-label="iPhone alarmını güncelle" title="iPhone alarmını güncelle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2 2"></path>
+            <path d="M5 3 2 6"></path>
+            <path d="m22 6-3-3"></path>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Ayarlar" title="Ayarlar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Hero Countdown Card -->
+      <section class="card hero-card" id="heroCard" aria-live="polite">
+        <div class="hero-top-row">
+          <span class="mode-badge" id="modeBadge">🌙 Gece Modu · +3 sa</span>
+          <div class="interval-toggle" role="group" aria-label="Sonraki beslenme aralığını değiştir">
+            <button type="button" class="chip-btn" id="override2hBtn" data-hours="2">+2 sa</button>
+            <button type="button" class="chip-btn" id="override3hBtn" data-hours="3">+3 sa</button>
+          </div>
+        </div>
+
+        <div class="hero-center">
+          <p class="hero-label" id="heroLabel">Sonraki Beslenme</p>
+          <div class="hero-time" id="nextAlarmTime">--:--</div>
+          <p class="hero-countdown" id="countdownText">Henüz beslenme kaydı yok</p>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="hero-meta">
+          <span id="lastFeedInfo">Başlamak için aşağıdan "Emzirdik"e basın</span>
+        </div>
+
+        <p class="rule-note" id="ruleNote"></p>
+
+        <button id="feedNowBtn" class="btn-primary btn-feed" type="button">
+          <span class="btn-feed-icon" aria-hidden="true">🍼</span>
+          <span>Emzirdik (Şimdi)</span>
+        </button>
+
+        <div class="secondary-actions">
+          <button id="editTimeBtn" class="btn-secondary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Saati Düzenle
+          </button>
+          <button id="snoozeBtn" class="btn-secondary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Ertele / İptal
+          </button>
+        </div>
+
+        <button id="syncAlarmBanner" class="alarm-banner hidden" type="button">
+          <span id="alarmBannerText">iPhone Saat Alarmını kur: --:--</span>
+          <span class="alarm-banner-action">Güncelle</span>
+        </button>
+      </section>
+
+      <!-- Diaper Quick Actions -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">Bez Değişimi</h2>
+          <span class="section-hint">Tek dokunuşla ekle</span>
+        </div>
+        <div class="diaper-grid">
+          <button type="button" class="diaper-btn diaper-pee" data-diaper="diaper_pee">
+            <span class="diaper-emoji" aria-hidden="true">💧</span>
+            <span class="diaper-label">Çiş</span>
+          </button>
+          <button type="button" class="diaper-btn diaper-poop" data-diaper="diaper_poop">
+            <span class="diaper-emoji" aria-hidden="true">💩</span>
+            <span class="diaper-label">Kaka</span>
+          </button>
+          <button type="button" class="diaper-btn diaper-both" data-diaper="diaper_both">
+            <span class="diaper-emoji" aria-hidden="true">💧💩</span>
+            <span class="diaper-label">İkisi Bir</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Daily Summary Card -->
+      <section class="card summary-card">
+        <div class="summary-header">
+          <button id="prevDayBtn" class="day-nav-btn" type="button" aria-label="Önceki gün">‹</button>
+          <div class="summary-date-wrap">
+            <h2 class="summary-date" id="selectedDateLabel">Bugün</h2>
+            <span class="summary-sub" id="selectedDateSub"></span>
+          </div>
+          <button id="nextDayBtn" class="day-nav-btn" type="button" aria-label="Sonraki gün">›</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item stat-feed">
+            <span class="stat-value" id="statFeeds">0</span>
+            <span class="stat-label">Beslenme</span>
+          </div>
+          <div class="stat-item stat-pee">
+            <span class="stat-value" id="statPee">0</span>
+            <span class="stat-label">Çiş</span>
+          </div>
+          <div class="stat-item stat-poop">
+            <span class="stat-value" id="statPoop">0</span>
+            <span class="stat-label">Kaka</span>
+          </div>
+          <div class="stat-item stat-total">
+            <span class="stat-value" id="statTotalDiapers">0</span>
+            <span class="stat-label">Toplam Bez</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Timeline Log -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">Kayıtlar</h2>
+          <span class="section-hint" id="logCountLabel">0 kayıt</span>
+        </div>
+        <div id="timelineList" class="timeline-list">
+          <div class="empty-state">Bu gün için henüz kayıt yok.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast / Undo Bar -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button id="toastUndoBtn" class="toast-undo hidden" type="button">Geri Al</button>
+  </div>
+
+  <!-- Bottom Sheet: Manual Feed Time / Edit -->
+  <div id="timeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="timeModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <h3 id="timeModalTitle" class="modal-title">Beslenme Saatini Gir</h3>
+      <p class="modal-desc">Seçtiğiniz saate göre sıradaki alarm otomatik olarak yeniden hesaplanır.</p>
+
+      <label class="field-label" for="manualDateTimeInput">Tarih ve Saat</label>
+      <input id="manualDateTimeInput" class="input-control" type="datetime-local" />
+
+      <div class="quick-offsets">
+        <button type="button" class="offset-btn" data-offset="-15">15 dk önce</button>
+        <button type="button" class="offset-btn" data-offset="-30">30 dk önce</button>
+        <button type="button" class="offset-btn" data-offset="-60">1 sa önce</button>
+      </div>
+
+      <div class="modal-preview" id="manualPreview"></div>
+
+      <div class="modal-actions">
+        <button id="cancelTimeModalBtn" class="btn-secondary" type="button">Vazgeç</button>
+        <button id="saveTimeModalBtn" class="btn-primary" type="button">Kaydet ve Kalibre Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Snooze / Cancel -->
+  <div id="snoozeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="snoozeModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <h3 id="snoozeModalTitle" class="modal-title">Alarmı Ertele veya İptal Et</h3>
+      <p class="modal-desc">Henüz emzirmediyseniz alarmı ileri alabilir veya tamamen iptal edebilirsiniz.</p>
+
+      <div class="snooze-options">
+        <button type="button" class="snooze-option-btn" data-snooze="15">
+          <strong>+15 dk Ertele</strong>
+          <span>Kısa süre sonra tekrar hatırlat</span>
+        </button>
+        <button type="button" class="snooze-option-btn" data-snooze="30">
+          <strong>+30 dk Ertele</strong>
+          <span>Yarım saat sonra tekrar hatırlat</span>
+        </button>
+        <button type="button" class="snooze-option-btn snooze-cancel" id="cancelAlarmBtn">
+          <strong>Alarmı İptal Et</strong>
+          <span>Aktif alarmı temizle, emzirince yeniden kur</span>
+        </button>
+      </div>
+
+      <button id="closeSnoozeModalBtn" class="btn-secondary full-width" type="button">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Settings & Setup Guide -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header-row">
+        <h3 id="settingsModalTitle" class="modal-title">Ayarlar</h3>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <!-- iOS Shortcut Section -->
+      <div class="settings-group">
+        <h4 class="settings-group-title">⏰ iPhone Saat Alarmı (Kestirme)</h4>
+        <label class="toggle-row">
+          <span>
+            <strong>Otomatik Alarm Güncelle</strong>
+            <small>Emzirdik/ertele dediğinde Kestirme'yi çalıştır</small>
+          </span>
+          <input id="shortcutEnabledToggle" type="checkbox" class="toggle-input" />
+        </label>
+
+        <label class="field-label" for="shortcutNameInput">Kestirme Adı</label>
+        <input id="shortcutNameInput" class="input-control" type="text" placeholder="BeslenmeAlarmi" />
+
+        <button id="testShortcutBtn" class="btn-secondary full-width" type="button">Kestirmeyi Test Et (+2 dk alarm)</button>
+
+        <details class="guide-details">
+          <summary>Kestirme Nasıl Kurulur? (2 dk · 4 adım)</summary>
+          <ol class="guide-list">
+            <li>iPhone'da <strong>Kestirmeler</strong> uygulamasını açın, sağ üstteki <strong>+</strong> tuşuna basın.</li>
+            <li>Adını <strong>BeslenmeAlarmi</strong> yapın.</li>
+            <li><strong>"Alarm Bul"</strong> ekleyin → Filtre: <em>Etiket içerir:</em> <code>Beslenme</code> → Altına <strong>"Alarmları Sil"</strong> ekleyin. <em>(İpucu: iPhone Ayarlar &gt; Kestirmeler &gt; İleri Düzey &gt; "Onaylamadan Silmeye İzin Ver" açarsanız soru sormadan siler.)</em></li>
+            <li><strong>"Eğer"</strong> ekleyin: <em>Kestirme Girişi</em> <code>CANCEL</code> değilse → <strong>"Alarm Oluştur"</strong> ekleyin → Saat: <em>Kestirme Girişi</em>, Etiket: <code>Beslenme</code>.</li>
+          </ol>
+          <p class="guide-foot">Bu kurulum sadece bir kez yapılır. Sonra hep Minik Takip'teki "Emzirdik" tuşunu kullanırsınız.</p>
+        </details>
+      </div>
+
+      <!-- Schedule Rules -->
+      <div class="settings-group">
+        <h4 class="settings-group-title">🌙 Gece / Gündüz Saatleri</h4>
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="nightStartInput">Gece Başlangıcı</label>
+            <input id="nightStartInput" class="input-control" type="time" value="00:00" />
+          </div>
+          <div>
+            <label class="field-label" for="dayStartInput">Gündüz Başlangıcı</label>
+            <input id="dayStartInput" class="input-control" type="time" value="09:00" />
+          </div>
+        </div>
+        <p class="settings-note">00:00–09:00 arası +3 saat. Gündüz +2 saat; ancak +2 saat geceye taşıyorsa uyku dostu +3 saat verilir.</p>
+      </div>
+
+      <!-- Supabase Shared Sync -->
+      <div class="settings-group">
+        <h4 class="settings-group-title">👨‍👩‍👧 Ortak Takip (Ücretsiz Supabase)</h4>
+        <p class="settings-note">İki iPhone'da aynı veriyi görmek için aynı Aile Kodu ve Supabase bilgilerini girin.</p>
+
+        <label class="field-label" for="familyCodeInput">Aile Kodu</label>
+        <input id="familyCodeInput" class="input-control" type="text" placeholder="ör. minik-2026-x7k" autocomplete="off" />
+
+        <label class="field-label" for="supabaseUrlInput">Supabase Project URL</label>
+        <input id="supabaseUrlInput" class="input-control" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
+
+        <label class="field-label" for="supabaseKeyInput">Supabase Anon Key</label>
+        <input id="supabaseKeyInput" class="input-control" type="password" placeholder="eyJ..." autocomplete="off" />
+
+        <div class="modal-actions">
+          <button id="saveSettingsBtn" class="btn-primary" type="button">Ayarları Kaydet</button>
+          <button id="syncNowBtn" class="btn-secondary" type="button">Şimdi Eşitle</button>
+        </div>
+      </div>
+
+      <!-- Backup / Reset -->
+      <div class="settings-group">
+        <h4 class="settings-group-title">💾 Veri</h4>
+        <div class="modal-actions">
+          <button id="exportDataBtn" class="btn-secondary" type="button">JSON İndir</button>
+          <button id="clearDataBtn" class="btn-danger-outline" type="button">Yerel Veriyi Temizle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
